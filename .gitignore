@@ -1,0 +1,7 @@
+assets/
+.android-src/
+build/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+Callisthenie/Assets.xcassets/AppIcon.appiconset/icon-1024.png
