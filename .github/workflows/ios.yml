@@ -1,0 +1,38 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les pages HTML et générer l'icône
+        run: sh setup.sh
+
+      - name: Générer le projet Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compiler (vérification, sans signature)
+        run: |
+          xcodebuild -project Callisthenie.xcodeproj -target Callisthenie \
+            -sdk iphoneos -configuration Release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" build
+
+      - name: Emballer un .ipa non signé
+        run: |
+          cd build/Release-iphoneos
+          mkdir Payload && cp -R Callisthenie.app Payload/
+          zip -qr ../../Callisthenie-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Callisthenie-iOS
+          path: Callisthenie-unsigned.ipa
